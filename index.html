@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Content Room — Your Rise Team</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#F9F8F6}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+const C={white:"#FFFFFF",bg:"#F9F8F6",accent:"#2D8C6E",accentLight:"#E8F5F1",accentMid:"#A8D5C5",accentDark:"#1F6B52",charcoal:"#1A1A1A",mid:"#5A5A5A",muted:"#9A9A9A",border:"#E5E5E3"};
+const WEEKLY=[{day:"Mon",type:"Growth",color:"#2D8C6E",light:"#E8F5F1"},{day:"Tue",type:"Trust",color:"#B5846A",light:"#F5EDE9"},{day:"Wed",type:"Growth",color:"#2D8C6E",light:"#E8F5F1"},{day:"Thu",type:"Offer",color:"#7B5EA7",light:"#F3EEF9"},{day:"Fri",type:"Growth",color:"#2D8C6E",light:"#E8F5F1"},{day:"Sat",type:"You Content",color:"#C0392B",light:"#FDEDEC"}];
+const CONTENT_TYPES=[{id:"growth",tag:"GROWTH",label:"Growth Content",desc:"Grow your reach and attract the right audience.",icon:"↗"},{id:"trust",tag:"TRUST",label:"Trust Content",desc:"Build trust and connection with your audience.",icon:"◎"},{id:"sell",tag:"SELL",label:"Sell Content",desc:"Turn followers into paying clients.",icon:"◉"},{id:"templates",tag:"TEMPLATES",label:"Proven Templates",desc:"Proven frameworks written for your voice.",icon:"✦"}];
+const TOPIC_OPTIONS=[{id:"hook",icon:"🔥",label:"I have a niche related viral hook",badge:"recommended for growth",desc:"Went viral in the last 3 months. Write the exact hook word for word."},{id:"topic",icon:"🎨",label:"I have a topic in mind",desc:"Viral topics in your niche work best here."},{id:"noidea",icon:"?",label:"I have no idea what to post",desc:"Let me give you ideas from your brand DNA."}];
+const POST_FORMATS=[{id:"broll",icon:"🎬",label:"B-roll + Caption",desc:"5-second video with detailed caption"},{id:"talking",icon:"🎙",label:"Talking Head",desc:"60-second video script with beat structure"},{id:"carousel",icon:"📊",label:"Carousel",desc:"Multi-slide carousel with slides and caption"}];
+const CTA_TYPES=[{id:"freebie",icon:"🎁",label:"Freebie",desc:"Offer a free resource via keyword"},{id:"audit",icon:"🔍",label:"Audit",desc:"Comment a word and I will audit your account"},{id:"conversation",icon:"💬",label:"Conversation Starter",desc:"Ask a question to drive comments"},{id:"follow",icon:"👤",label:"Follow Promise",desc:"Promise value in upcoming content"}];
+const STEP_LABELS=["Framework","Topic","Pain Point","Hooks","Format","CTA","Output"];
+const KEY="rise_brand_dna";
+function loadDna(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch{return null}}
+async function callClaude(prompt){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1500,messages:[{role:"user",content:prompt}]})});const d=await r.json();return d.content?.map(c=>c.text||"").join("")||"";}
+function Btn({children,onClick,disabled,outline,small}){return <button onClick={onClick} disabled={disabled} style={{fontFamily:"'DM Sans',sans-serif",fontSize:small?"0.7rem":"0.78rem",fontWeight:500,padding:small?"0.45rem 0.9rem":"0.72rem 1.35rem",background:outline?C.white:disabled?"#C8C8C6":C.accent,color:outline?C.mid:C.white,border:outline?"1.5px solid #D5D5D3":"none",borderRadius:10,cursor:disabled?"default":"pointer",display:"inline-flex",alignItems:"center",gap:"0.3rem"}}>{children}</button>}
+function NQR({placeholder,onRewrite,onRegenerate}){const[v,setV]=useState("");return <div style={{border:"1px solid #EAEAE8",borderRadius:12,padding:"1rem 1.1rem",marginTop:"1rem"}}><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.1em",marginBottom:"0.25rem"}}>NOT QUITE RIGHT?</p><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.73rem",color:C.mid,marginBottom:"0.6rem",lineHeight:1.5}}>{placeholder}</p><textarea value={v} onChange={e=>setV(e.target.value)} rows={2} placeholder={placeholder} style={{width:"100%",padding:"0.6rem 0.8rem",border:"1px solid #E5E5E3",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontSize:"0.76rem",background:"#F7F7F5",color:C.charcoal,resize:"none",lineHeight:1.5,boxSizing:"border-box"}}/><div style={{display:"flex",gap:"0.5rem",marginTop:"0.5rem"}}><Btn outline small onClick={()=>onRewrite(v)}>✦ Rewrite</Btn><Btn small onClick={()=>onRegenerate()}>↺ Regenerate</Btn></div></div>}
+function StepBar({current}){return <div style={{display:"flex",overflowX:"auto",padding:"0 1.25rem",scrollbarWidth:"none",gap:"0.75rem"}}>{STEP_LABELS.map((l,i)=>{const done=i<current,active=i===current;return <div key={l} style={{display:"flex",alignItems:"center",gap:"0.35rem",flexShrink:0}}><div style={{width:22,height:22,borderRadius:"50%",background:done||active?C.accent:"#E0E0DE",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"0.58rem",fontFamily:"'DM Sans',sans-serif",fontWeight:600,color:done||active?C.white:C.muted,transition:"all 0.3s"}}>{done?"✓":i+1}</div><span style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.63rem",fontWeight:active?500:400,color:active?C.accent:done?C.charcoal:C.muted}}>{l}</span></div>})}</div>}
+function WeeklySchedule(){const[open,setOpen]=useState(false);return <div style={{marginBottom:"0.25rem"}}><button onClick={()=>setOpen(o=>!o)} style={{display:"inline-flex",alignItems:"center",gap:"0.5rem",border:"1.5px solid #2A2A2A",borderRadius:10,padding:"0.55rem 1rem",background:"none",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:"0.68rem",fontWeight:500,color:C.charcoal,letterSpacing:"0.08em"}}>📅 RECOMMENDED WEEKLY POSTS {open?"∧":"∨"}</button>{open&&<div style={{marginTop:"0.65rem",display:"flex",gap:"0.35rem",flexWrap:"wrap"}}>{WEEKLY.map(s=><div key={s.day} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"0.2rem",padding:"0.5rem 0.65rem",background:s.light,borderRadius:10}}><span style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.65rem",fontWeight:700,color:C.charcoal}}>{s.day}</span><span style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.58rem",fontWeight:600,color:s.color,textAlign:"center"}}>{s.type}</span></div>)}</div>}</div>}
+function App(){
+const dna=loadDna();
+const[manualDna,setManualDna]=useState("");
+const[step,setStep]=useState(0);
+const[contentType,setContentType]=useState(null);
+const[topicExpanded,setTopicExpanded]=useState(null);
+const[topicInput,setTopicInput]=useState("");
+const[painPoints,setPainPoints]=useState([]);
+const[selectedPP,setSelectedPP]=useState(null);
+const[hooks,setHooks]=useState([]);
+const[selectedHook,setSelectedHook]=useState(null);
+const[postFormat,setPostFormat]=useState(null);
+const[ctaType,setCtaType]=useState(null);
+const[ctaKeyword,setCtaKeyword]=useState("");
+const[ctaAuditWhat,setCtaAuditWhat]=useState("");
+const[ctaConvo,setCtaConvo]=useState("");
+const[output,setOutput]=useState("");
+const[loading,setLoading]=useState(false);
+const[loadingMsg,setLoadingMsg]=useState("");
+const dnaText=dna?`Positioning:${dna.positioning||""}\nIdeal Client:${dna.avatar?.who||""}\nStruggles:${dna.avatar?.struggles||""}\nDesires:${dna.avatar?.desires||""}\nBrand Tone:${dna.voice?.tone||""}\nAvoid:${dna.voice?.avoid||""}\nFounder Story:${dna.voice?.story||""}`:manualDna;
+async function genPainPoints(){setLoading(true);setLoadingMsg("Generating pain points from your Brand DNA...");const prompt=`Generate EXACTLY 5 pain points for this audience. Each is a bold first-person statement in the client voice followed by a strategic note.\n\nBrand DNA:\n${dnaText}\nContent type:${contentType}\nTopic:${topicInput||"general"}\n\nReturn JSON array of EXACTLY 5 objects, no other text:\n[{"statement":"...","note":"..."}]`;try{const raw=await callClaude(prompt);const parsed=JSON.parse(raw.replace(/\`\`\`json|\`\`\`/g,"").trim());setPainPoints(Array.isArray(parsed)?parsed:[parsed]);setStep(2);}catch{setPainPoints([{statement:"I have been posting consistently for months and I can hear the silence every time I hit publish.",note:"Opens the conversation about invisible effort with no return."},{statement:"I have changed my niche so many times I do not even know what I am supposed to be talking about anymore.",note:"Names the niche-switching spiral as a symptom not a solution."},{statement:"Every piece of personal branding advice I follow was clearly written for someone half my age with half my experience.",note:"Calls out the generational mismatch in mainstream advice."},{statement:"I keep shrinking myself to fit into a category that was never designed for someone like me.",note:"Surfaces the cost of forcing a complex identity into a simple niche box."},{statement:"I have decades of experience and no idea how to make it feel like one coherent brand.",note:"Names the multi-hyphenate paralysis that stops experienced women from showing up."}]);setStep(2);}setLoading(false);}
+async function genHooks(){setLoading(true);setLoadingMsg("Generating hooks...");const prompt=`Generate 6 Instagram hooks based on this pain point and brand DNA.\n\nPain point:${selectedPP?.statement}\nBrand DNA:${dnaText}\n\nReturn JSON only:\n[{"type":"DONE FOR YOU","hook":"..."},{"type":"HOW TO","hook":"..."},{"type":"POV","hook":"..."},{"type":"MYTH BUSTING","hook":"..."},{"type":"CONTRARIAN","hook":"..."},{"type":"SIGNS AND SYMPTOMS","hook":"..."}]`;try{const raw=await callClaude(prompt);setHooks(JSON.parse(raw.replace(/\`\`\`json|\`\`\`/g,"").trim()));setStep(3);}catch{setHooks([{type:"DONE FOR YOU",hook:"Hook generation failed, please try again."}]);setStep(3);}setLoading(false);}
+async function genContent(){setLoading(true);setLoadingMsg("Writing your content...");const ctaLine={freebie:`Tell them to comment ${ctaKeyword||"a keyword"} to receive a free resource.`,audit:`Tell them to comment ${ctaKeyword||"AUDIT"} and you will personally look at their ${ctaAuditWhat||"strategy"}.`,conversation:`End with this conversation starter: "${ctaConvo||"Drop a GIF that describes how you feel about showing up online right now."}"`,follow:"End by promising specific upcoming value."}[ctaType];const formatBlock={broll:`Write:\nB-ROLL SUGGESTION: specific 5-second clip idea.\nOVERLAY TEXT: one punchy sentence.\nLONG CAPTION: 200-280 words. Hook to story to CTA. No hashtags. No dashes use ellipses or commas.`,talking:`Talking head script:\nHOOK (3 seconds): ${selectedHook?.hook}\nBEAT 1 Problem (15 sec)\nBEAT 2 Shift (15 sec)\nBEAT 3 Solution (15 sec)\nCTA: ${ctaLine}`,carousel:`6 carousel slides:\nSLIDE 1 HOOK: ${selectedHook?.hook}\nSLIDES 2-5: headline plus 1-2 sentences each\nSLIDE 6 CTA: ${ctaLine}\nSHORT CAPTION: 2-3 sentences.\nDM MESSAGE: automated reply when someone comments the keyword.`}[postFormat];const prompt=`You are a brand content writer. Write Instagram content that sounds like a real human woman not an AI.\n\nBRAND DNA:\n${dnaText}\n\nPAIN POINT:${selectedPP?.statement}\nHOOK:${selectedHook?.hook} (${selectedHook?.type})\nCONTENT TYPE:${contentType}\nFORMAT:${postFormat}\n\n${formatBlock}\n\nWrite ONLY the content. Start immediately. Sound warm direct and human.`;try{const text=await callClaude(prompt);setOutput(text);setStep(6);}catch{setOutput("Something went wrong, please try again.");setStep(6);}setLoading(false);}
+async function rewrite(fb,orig){setLoading(true);setLoadingMsg("Rewriting...");try{const t=await callClaude(`Rewrite based on feedback:"${fb}"\n\nOriginal:\n${orig}\n\nBrand DNA:\n${dnaText}\n\nKeep same format. No preamble.`);setOutput(t);}catch{}setLoading(false);}
+async function rewritePPs(fb){setLoading(true);setLoadingMsg("Rewriting pain points...");try{const raw=await callClaude(`Rewrite EXACTLY 5 pain points based on:"${fb}"\n\n${JSON.stringify(painPoints)}\n\nBrand DNA:${dnaText}\n\nReturn JSON only:\n[{"statement":"...","note":"..."}]`);setPainPoints(JSON.parse(raw.replace(/\`\`\`json|\`\`\`/g,"").trim()));}catch{}setLoading(false);}
+async function rewriteHooks(fb){setLoading(true);setLoadingMsg("Rewriting hooks...");try{const raw=await callClaude(`Rewrite hooks based on:"${fb}"\nPain point:${selectedPP?.statement}\nBrand DNA:${dnaText}\nReturn JSON only:\n[{"type":"...","hook":"..."}]`);setHooks(JSON.parse(raw.replace(/\`\`\`json|\`\`\`/g,"").trim()));}catch{}setLoading(false);}
+if(loading)return <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:"1rem"}}><style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style><div style={{width:36,height:36,border:`3px solid ${C.accentMid}`,borderTopColor:C.accent,borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.82rem",color:C.mid}}>{loadingMsg}</p></div>;
+return(
+<div style={{minHeight:"100vh",background:C.bg}}>
+<div style={{background:C.white,borderBottom:"1px solid #ECEAE8",padding:"1.5rem 1.25rem 1rem"}}>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.6rem",letterSpacing:"0.2em",color:C.accent,fontWeight:600,marginBottom:"0.3rem"}}>YOUR RISE TEAM</p>
+<h1 style={{fontFamily:"'Instrument Serif',serif",fontSize:"2rem",fontWeight:400,color:C.charcoal,lineHeight:1.1,marginBottom:"0.4rem"}}>The Content <em style={{fontStyle:"italic"}}>Room</em></h1>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.76rem",color:C.mid,lineHeight:1.5,marginBottom:"1rem"}}>Generate Instagram content in minutes, written in your brand voice.</p>
+<WeeklySchedule/>
+{dna&&<div style={{marginTop:"0.75rem",display:"inline-flex",alignItems:"center",gap:"0.4rem",background:C.accentLight,borderRadius:8,padding:"0.35rem 0.75rem"}}><span style={{color:C.accent,fontSize:"0.7rem"}}>✓</span><span style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.63rem",color:C.accent,fontWeight:500}}>Brand DNA loaded</span></div>}
+{!dna&&<div style={{marginTop:"0.85rem",background:"#FFFBF0",border:"1px solid #F0E5B0",borderRadius:10,padding:"0.75rem 1rem"}}><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.7rem",color:"#7A6010",fontWeight:500,marginBottom:"0.4rem"}}>No Brand DNA found. Paste yours below or complete the Brand DNA tool first.</p><textarea value={manualDna} onChange={e=>setManualDna(e.target.value)} rows={3} placeholder="Paste your Brand DNA here..." style={{width:"100%",padding:"0.6rem",border:"1px solid #E5D890",borderRadius:8,fontSize:"0.73rem",background:C.white,resize:"none"}}/></div>}
+</div>
+<div style={{background:C.white,borderBottom:"1px solid #ECEAE8",padding:"0 1.25rem",display:"flex",gap:"1.5rem"}}>
+{["New Content","Saved Content"].map((t,i)=><button key={t} style={{background:"none",border:"none",borderBottom:i===0?`2px solid ${C.accent}`:"2px solid transparent",padding:"0.7rem 0",fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",fontWeight:i===0?500:400,color:i===0?C.accent:C.mid,cursor:"pointer"}}>{t}</button>)}
+</div>
+<div style={{background:C.white,borderBottom:"1px solid #ECEAE8",padding:"0.7rem 0"}}><StepBar current={step}/></div>
+<div style={{maxWidth:640,margin:"0 auto",padding:"1.75rem 1.25rem 5rem"}}>
+{step===0&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 1</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>What would you like to create?</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",color:C.mid,lineHeight:1.5,marginBottom:"1.5rem"}}>Choose the type of content. Each one pulls your Brand DNA and writes in your voice.</p>
+{CONTENT_TYPES.map(ct=><div key={ct.id} onClick={()=>{setContentType(ct.id);setStep(1);}} style={{border:`1.5px solid ${contentType===ct.id?C.accent:C.border}`,borderRadius:14,padding:"1.1rem 1.2rem",cursor:"pointer",background:contentType===ct.id?C.accentLight:C.white,transition:"all 0.2s",marginBottom:"0.75rem",display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+<div><span style={{display:"inline-block",border:`1px solid ${C.accent}`,borderRadius:20,padding:"0.15rem 0.65rem",fontSize:"0.58rem",fontWeight:600,color:C.accent,letterSpacing:"0.1em",marginBottom:"0.5rem"}}>{ct.tag}</span>
+<h3 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.2rem",fontWeight:400,color:C.charcoal,marginBottom:"0.3rem"}}>{ct.label}</h3>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.73rem",color:C.mid,lineHeight:1.45,marginBottom:"0.4rem"}}>{ct.desc}</p>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.73rem",color:C.accent,fontWeight:500}}>Get started →</p></div>
+<span style={{fontSize:"1.1rem",color:C.mid,marginLeft:"0.75rem"}}>{ct.icon}</span>
+</div>)}
+</div>}
+{step===1&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 2</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>What do you want to post about?</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",color:C.mid,lineHeight:1.5,marginBottom:"1.5rem"}}>Pick the option that fits best and I will build your hooks, scripts and captions around it.</p>
+{TOPIC_OPTIONS.map(opt=>{const open=topicExpanded===opt.id;return <div key={opt.id} style={{border:`1.5px solid ${open?C.accent:C.border}`,borderRadius:14,marginBottom:"0.75rem",background:open?C.accentLight:C.white,overflow:"hidden",transition:"all 0.2s"}}>
+<div onClick={()=>setTopicExpanded(open?null:opt.id)} style={{padding:"1.1rem 1.2rem",cursor:"pointer",display:"flex",alignItems:"flex-start",justifyContent:"space-between"}}>
+<div style={{display:"flex",gap:"0.75rem",flex:1}}><span style={{fontSize:"1.1rem",marginTop:"0.1rem"}}>{opt.icon}</span>
+<div><div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap",marginBottom:"0.3rem"}}>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.88rem",fontWeight:600,color:C.charcoal}}>{opt.label}</p>
+{opt.badge&&<span style={{background:C.accent,color:C.white,fontFamily:"'DM Sans',sans-serif",fontSize:"0.6rem",fontWeight:500,padding:"0.2rem 0.6rem",borderRadius:20}}>{opt.badge}</span>}
+</div><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.73rem",color:C.mid,lineHeight:1.5}}>{opt.desc}</p></div></div>
+<span style={{color:C.muted,fontSize:"0.8rem",marginLeft:"0.5rem"}}>{open?"∧":"∨"}</span></div>
+{open&&<div style={{padding:"0 1.2rem 1.1rem",borderTop:`1px solid ${C.accentMid}`}}>
+{opt.id!=="noidea"&&<><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.7rem",color:C.mid,margin:"0.75rem 0 0.35rem"}}>{opt.id==="hook"?"Paste the exact viral hook text:":"What is your topic or content bucket?"}</p>
+<input value={topicInput} onChange={e=>setTopicInput(e.target.value)} placeholder={opt.id==="hook"?"Paste hook word for word...":"e.g. Why changing your niche will not fix the real problem..."} style={{width:"100%",padding:"0.65rem 0.85rem",border:"1px solid #D8D8D6",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",background:C.bg,marginBottom:"0.75rem"}}/></>}
+{opt.id==="noidea"&&<div style={{marginTop:"0.75rem"}}/>}
+<Btn onClick={genPainPoints}>{opt.id==="noidea"?"✦ GENERATE PAIN POINTS":"Continue →"}</Btn>
+</div>}</div>;})}
+<div style={{marginTop:"0.5rem"}}><Btn outline onClick={()=>setStep(0)}>← Back</Btn></div>
+</div>}
+{step===2&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 3</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>Select a pain point</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",color:C.mid,lineHeight:1.5,marginBottom:"1.5rem"}}>These are the most common problems your audience is dealing with right now.</p>
+{painPoints.map((pp,i)=><div key={i} onClick={()=>setSelectedPP(pp)} style={{border:`1.5px solid ${selectedPP===pp?C.accent:C.border}`,borderRadius:14,padding:"1.1rem 1.2rem",cursor:"pointer",background:selectedPP===pp?C.accentLight:C.white,transition:"all 0.2s",marginBottom:"0.75rem"}}>
+<p style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.05rem",color:C.charcoal,lineHeight:1.5,marginBottom:"0.4rem"}}>{pp.statement}</p>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.72rem",color:C.mid,lineHeight:1.5}}>{pp.note}</p></div>)}
+<NQR placeholder="Tell me what to adjust, make them more emotional, more specific, or focus on different frustrations." onRewrite={rewritePPs} onRegenerate={genPainPoints}/>
+<div style={{display:"flex",gap:"0.65rem",marginTop:"1.1rem"}}><Btn outline onClick={()=>setStep(1)}>← Back</Btn><Btn disabled={!selectedPP} onClick={genHooks}>Next →</Btn></div>
+</div>}
+{step===3&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 4</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>Select a hook</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",color:C.mid,lineHeight:1.5,marginBottom:"1.5rem"}}>Choose one hook. Each category represents a different angle.</p>
+{hooks.map((h,i)=><div key={i} onClick={()=>setSelectedHook(h)} style={{border:`1.5px solid ${selectedHook===h?C.accent:C.border}`,borderRadius:14,padding:"1.1rem 1.2rem",cursor:"pointer",background:selectedHook===h?C.accentLight:C.white,transition:"all 0.2s",marginBottom:"0.75rem"}}>
+<span style={{display:"inline-block",border:`1px solid ${C.accent}`,borderRadius:20,padding:"0.15rem 0.65rem",fontSize:"0.58rem",fontWeight:600,color:C.accent,letterSpacing:"0.1em",marginBottom:"0.5rem"}}>{h.type}</span>
+<p style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.05rem",color:C.charcoal,lineHeight:1.5}}>{h.hook}</p></div>)}
+<NQR placeholder="Tell me what to adjust, make it punchier, more specific, or change the angle." onRewrite={rewriteHooks} onRegenerate={genHooks}/>
+<div style={{display:"flex",gap:"0.65rem",marginTop:"1.1rem"}}><Btn outline onClick={()=>setStep(2)}>← Back</Btn><Btn disabled={!selectedHook} onClick={()=>setStep(4)}>Next →</Btn></div>
+</div>}
+{step===4&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 5</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>Choose your post format</h2>
+{POST_FORMATS.map(f=><div key={f.id} onClick={()=>setPostFormat(f.id)} style={{border:`1.5px solid ${postFormat===f.id?C.accent:C.border}`,borderRadius:14,padding:"1rem 1.2rem",cursor:"pointer",background:postFormat===f.id?C.accentLight:C.white,transition:"all 0.2s",marginBottom:"0.75rem",display:"flex",alignItems:"center",gap:"1rem"}}>
+<div style={{width:42,height:42,borderRadius:10,background:postFormat===f.id?C.accentMid:"#F0EFED",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1.1rem",flexShrink:0}}>{f.icon}</div>
+<div><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.88rem",fontWeight:600,color:C.charcoal,marginBottom:"0.2rem"}}>{f.label}</p><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.72rem",color:C.mid}}>{f.desc}</p></div></div>)}
+<div style={{display:"flex",gap:"0.65rem",marginTop:"0.5rem"}}><Btn outline onClick={()=>setStep(3)}>← Back</Btn><Btn disabled={!postFormat} onClick={()=>setStep(5)}>Next Step →</Btn></div>
+</div>}
+{step===5&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 6</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>Choose a CTA type</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.mid,letterSpacing:"0.1em",marginBottom:"0.75rem"}}>GROWTH AND TRUST CTAs</p>
+{CTA_TYPES.map(ct=>{const sel=ctaType===ct.id;return <div key={ct.id} style={{marginBottom:"0.75rem"}}>
+<div onClick={()=>setCtaType(sel?null:ct.id)} style={{border:`1.5px solid ${sel?C.accent:C.border}`,borderRadius:sel&&(ct.id==="audit"||ct.id==="freebie")?"14px 14px 0 0":14,padding:"1rem 1.2rem",cursor:"pointer",background:sel?C.accentLight:C.white,transition:"all 0.2s",display:"flex",alignItems:"center",gap:"0.85rem"}}>
+<div style={{width:38,height:38,borderRadius:8,background:sel?C.accentMid:"#F0EFED",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1rem",flexShrink:0}}>{ct.icon}</div>
+<div><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.85rem",fontWeight:600,color:C.charcoal}}>{ct.label}</p><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.72rem",color:C.mid}}>{ct.desc}</p></div></div>
+{sel&&(ct.id==="audit"||ct.id==="freebie")&&<div style={{border:`1.5px solid ${C.accent}`,borderTop:"none",borderRadius:"0 0 14px 14px",padding:"1rem 1.2rem",background:C.accentLight}}>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.66rem",color:C.mid,marginBottom:"0.3rem"}}>Keyword (ALL CAPS)</p>
+<input value={ctaKeyword} onChange={e=>setCtaKeyword(e.target.value.toUpperCase())} placeholder="e.g. AUDIT" style={{width:"100%",padding:"0.6rem 0.8rem",border:"1px solid #CCC",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontSize:"0.76rem",background:C.white,marginBottom:"0.5rem"}}/>
+{ct.id==="audit"&&<><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.66rem",color:C.mid,marginBottom:"0.3rem"}}>What to audit</p><input value={ctaAuditWhat} onChange={e=>setCtaAuditWhat(e.target.value)} placeholder="Your niche-picking strategy" style={{width:"100%",padding:"0.6rem 0.8rem",border:"1px solid #CCC",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontSize:"0.76rem",background:C.white}}/></>}
+</div>}
+{sel&&ct.id==="conversation"&&<div style={{border:`1.5px solid ${C.accent}`,borderTop:"none",borderRadius:"0 0 14px 14px",padding:"1rem 1.2rem",background:C.accentLight}}>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.66rem",color:C.mid,marginBottom:"0.3rem"}}>Your conversation starter</p>
+<input value={ctaConvo} onChange={e=>setCtaConvo(e.target.value)} placeholder="e.g. Drop a GIF that describes how you feel about showing up online right now..." style={{width:"100%",padding:"0.6rem 0.8rem",border:"1px solid #CCC",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontSize:"0.76rem",background:C.white}}/>
+</div>}
+</div>;})}
+<div style={{display:"flex",gap:"0.65rem",marginTop:"0.5rem"}}><Btn outline onClick={()=>setStep(4)}>← Back</Btn><Btn disabled={!ctaType} onClick={genContent}>Continue →</Btn></div>
+</div>}
+{step===6&&output&&<div>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.62rem",fontWeight:600,color:C.accent,letterSpacing:"0.12em",marginBottom:"0.4rem"}}>STEP 7</p>
+<h2 style={{fontFamily:"'Instrument Serif',serif",fontSize:"1.7rem",fontWeight:400,color:C.charcoal,lineHeight:1.2,marginBottom:"0.5rem"}}>Your content is ready</h2>
+<p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.78rem",color:C.mid,lineHeight:1.5,marginBottom:"1.25rem"}}>Review, copy, and use your generated content.</p>
+<div style={{border:"1px solid #E5E5E3",borderRadius:14,background:C.white,overflow:"hidden",marginBottom:"1rem"}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"0.9rem 1.2rem",borderBottom:"1px solid #F0EFED"}}>
+<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.6rem",fontWeight:600,color:C.accent,letterSpacing:"0.1em"}}>{postFormat==="broll"?"B-ROLL CONTENT":postFormat==="talking"?"TALKING HEAD SCRIPT":"CAROUSEL CONTENT"}</span>
+<button onClick={()=>navigator.clipboard?.writeText(output)} style={{display:"flex",alignItems:"center",gap:"0.3rem",background:C.white,border:"1px solid #E0E0DE",borderRadius:8,padding:"0.3rem 0.7rem",fontSize:"0.66rem",fontWeight:500,color:C.mid,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>⎘ Copy all</button>
+</div>
+<div style={{padding:"1.1rem 1.2rem"}}><p style={{fontFamily:"'DM Sans',sans-serif",fontSize:"0.8rem",color:C.charcoal,lineHeight:1.75,whiteSpace:"pre-wrap"}}>{output}</p></div>
+</div>
+<NQR placeholder="Tell me what to adjust, make it more specific, change the angle, or add a client story." onRewrite={(fb)=>rewrite(fb,output)} onRegenerate={genContent}/>
+<div style={{display:"flex",gap:"0.65rem",marginTop:"1.1rem",flexWrap:"wrap"}}>
+<Btn onClick={()=>navigator.clipboard?.writeText(output)}>⎘ Copy</Btn>
+<Btn outline onClick={genContent}>↺ Regenerate</Btn>
+<Btn outline onClick={()=>{setStep(0);setContentType(null);setTopicExpanded(null);setTopicInput("");setPainPoints([]);setSelectedPP(null);setHooks([]);setSelectedHook(null);setPostFormat(null);setCtaType(null);setOutput("");}}>Start over</Btn>
+</div>
+</div>}
+</div></div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
